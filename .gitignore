@@ -1,0 +1,15 @@
+# The signing key and its password must never go online
+signing/
+*.p12
+*.jks
+*.keystore
+password.txt
+
+# Only the current APK is published
+dist/*
+!dist/Kadanarangam.apk
+
+# Private notes and Windows shortcuts
+handover*.md
+CLAUDE.md
+*.lnk
