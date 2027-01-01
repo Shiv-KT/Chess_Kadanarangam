@@ -3,7 +3,8 @@
 A chess game to train for competitions. Fully offline: no ads, no purchases, no accounts, no tracking.
 The app has no internet permission, so Android itself stops it from going online.
 
-**Play it or get the Android app: https://shiv-kt.github.io/kadanarangam/**
+**Play it or get the Android app: https://shiv-kt.github.io/Chess_Kadanarangam
+/**
 
 It runs on Android phones and in a browser on a computer. For how it works inside, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
