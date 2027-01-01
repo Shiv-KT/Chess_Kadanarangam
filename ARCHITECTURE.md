@@ -497,6 +497,7 @@ Run everything with `node test/run-all.js`. No packages are needed. The screen t
 | `ui-shell.test.js` | Saved data, players, settings, screen sizes, start pages without scrolling, accessibility |
 | `ui-pc.test.js` | On a computer: mouse, keyboard, browser Back, two windows, no storage, served as a website |
 | `apk.test.js` | The finished APK. Run it after a build |
+| `site.test.js` | The landing page: banner the same as in the game, version, download, links, screen sizes. Add the web address to test the live site |
 
 `phone.js` drives Edge as if it were a phone. `ladder.js` plays the levels against each other to confirm each is stronger than the one below.
 
@@ -510,6 +511,7 @@ Run everything with `node test/run-all.js`. No packages are needed. The screen t
 | Famous games, endgames | `www/js/practice.js` |
 | Piece drawings | `www/js/pieces.js` |
 | Board colours and layout | `www/css/style.css` |
+| The maker's banner | Words: `note()` and `ribbon()` in `www/js/app.js`, and the same words in `index.html`. Looks: `.note` and `.ribbon` in `www/css/style.css`, which the landing page uses too |
 | Sounds | `SOUNDS` in `www/js/fx.js` |
 | Screens, trophies, game types | `www/js/app.js` |
 | A new setting | `SETTINGS` in `www/js/store.js`, then the settings screen in `app.js` |

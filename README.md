@@ -3,8 +3,7 @@
 A chess game to train for competitions. Fully offline: no ads, no purchases, no accounts, no tracking.
 The app has no internet permission, so Android itself stops it from going online.
 
-**Play it or get the Android app: https://shiv-kt.github.io/Chess_Kadanarangam
-/**
+**Play it or get the Android app: https://shiv-kt.github.io/Chess_Kadanarangam/**
 
 It runs on Android phones and in a browser on a computer. For how it works inside, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -39,7 +38,7 @@ Good to know:
 
 ## Install on the phone
 
-1. Download the APK from the [website](https://shiv-kt.github.io/kadanarangam/) on the phone, or copy `dist/Kadanarangam.apk` to it (USB cable, or your own cloud drive).
+1. Download the APK from the [website](https://shiv-kt.github.io/Chess_Kadanarangam/) on the phone, or copy `dist/Kadanarangam.apk` to it (USB cable, or your own cloud drive).
 2. Open it in the phone's Files app.
 3. Android asks to allow installs from that app. Allow it, then tap Install.
 4. Play Protect may say it does not know the developer, because the app is not from the Play Store. Choose to install anyway.
@@ -64,7 +63,7 @@ To update later, install the new APK over the old one. Progress is kept. Uninsta
 | Folder | What it holds |
 | --- | --- |
 | `dist` | The finished APK |
-| `index.html` | The website with the download link. It reads the version and date from `www/js/version.js` |
+| `index.html` | The website with the download link. It takes the banner design from `www/css/style.css` and the version and date from `www/js/version.js` |
 | `www` | The game (HTML, CSS, JavaScript, no libraries). **All you need on a computer** |
 | `android` | The small Android wrapper |
 | `signing` | **Not on GitHub.** The signing key and its password, which only the maker has |

@@ -8,54 +8,80 @@
 <title>Kadanarangam: train for chess competitions</title>
 <link rel="icon" href="www/icon.png">
 <link rel="stylesheet" href="www/css/font.css">
+<!-- The game's own styles are the master: the banner and the buttons below look the same as in the game. -->
+<link rel="stylesheet" href="www/css/style.css">
 <style>
-:root { --sky: #bfe4ff; --hill: #8fd06f; --paper: #fff; --ink: #241c4d; --soft: #5c5580; --edge: #241c4d; --orange: #ff8a3d; --green: #6fd07f; --tick: #1c7c33; }
-* { box-sizing: border-box; }
-html { background: var(--hill); }
-body { margin: 0; color: var(--ink); font: 500 17px/1.45 Fredoka, "Segoe UI", Roboto, sans-serif; }
-h1, h2, p, ul, ol { margin: 0; }
+/* The game fills the screen and never scrolls. This page does. */
+html, body { height: auto; overflow: visible; }
+body { min-height: 100vh; display: flex; flex-direction: column; background: var(--hill); line-height: 1.45; -webkit-user-select: text; user-select: text; overscroll-behavior: auto; }
+ul, ol { margin: 0; }
 a { color: inherit; }
 a:focus-visible, summary:focus-visible { outline: 4px solid #2e6fef; outline-offset: 3px; }
 .sky { background: var(--sky); overflow: hidden; }
-.hero { position: relative; height: 150px; max-width: 720px; margin: 0 auto; padding-top: 14px; display: flex; justify-content: center; align-items: flex-end; }
-.hero::before { content: ""; position: absolute; left: 50%; bottom: -30px; width: 200vw; margin-left: -100vw; height: 76px; background: var(--hill); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
-.hero span { position: relative; width: 84px; height: 84px; } .hero .big { width: 130px; height: 130px; margin: 0 -8px; }
-.hero svg { width: 100%; height: 100%; display: block; }
-main, footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+.art { position: relative; height: 150px; max-width: 720px; margin: 0 auto; padding-top: 14px; display: flex; justify-content: center; align-items: flex-end; }
+.art::before { content: ""; position: absolute; left: 50%; bottom: -30px; width: 200vw; margin-left: -100vw; height: 76px; background: var(--hill); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.art span { position: relative; width: 84px; height: 84px; } .art .big { width: 130px; height: 130px; margin: 0 -8px; }
+.art svg { width: 100%; height: 100%; display: block; }
+main { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 16px; }
 h1 { text-align: center; font-size: 42px; font-weight: 700; line-height: 1.1; }
 h1 span { display: block; font: 700 30px/1.3 Fredoka, "Noto Sans Telugu", "Nirmala UI", sans-serif; -webkit-text-stroke: .035em; letter-spacing: .05em; }
 .sub { text-align: center; font-size: 19px; margin: 4px 0 18px; }
-.box { background: var(--paper); border: 3px solid var(--edge); border-radius: 22px; padding: 18px; margin-bottom: 18px; }
+.sheet { background: var(--paper); border: 3px solid var(--edge); border-radius: 22px; padding: 18px; margin-bottom: 18px; }
 h2 { font-size: 23px; font-weight: 600; line-height: 1.2; margin-bottom: 12px; }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 24px; border-radius: 18px; border: 3px solid var(--edge); box-shadow: 0 4px 0 var(--edge); font-size: 19px; font-weight: 600; text-decoration: none; text-align: center; }
-.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
-.orange { background: var(--orange); } .green { background: var(--green); }
-.ver b { display: block; font-size: 19px; font-weight: 600; }
+.btn { min-height: 56px; padding: 8px 24px; font-size: 19px; text-decoration: none; }
+.edition b { display: block; font-size: 19px; font-weight: 600; }
 .small { color: var(--soft); font-size: 15px; }
-.note { margin-top: 16px; padding-top: 14px; border-top: 2px solid #d9d5ea; }
-.note b { font-weight: 600; }
+.says { margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--line); }
 details { margin-top: 14px; } summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
-ol, .has { padding-left: 24px; } li { margin: 5px 0; } .has li::marker { content: "\2713\00a0\00a0"; color: var(--tick); }
-footer { text-align: center; font-size: 15px; padding-bottom: 28px; }
+ol, .has { padding-left: 24px; } li { margin: 5px 0; } .has li::marker { content: "\2713\00a0\00a0"; color: #1c7c33; }
+.source { font-size: 15px; margin: -6px 0 8px; }
+.by { padding: 0 14px 10px; }
+.ribbon { position: sticky; bottom: 0; margin-top: auto; text-decoration: none; }
 @media (max-width: 480px) { .btn { width: 100%; } h1 { font-size: 36px; } h1 span { font-size: 26px; } }
+/* Tablets and computers: the app and the browser game side by side, one shared bar below them, then the banner. All in view without scrolling. */
+@media (min-width: 720px) {
+  main { max-width: 1120px; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
+  .art { height: 82px; padding-top: 6px; } .art span { width: 52px; height: 52px; } .art .big { width: 76px; height: 76px; } .art::before { bottom: -36px; }
+  h1 { font-size: 34px; } h1 span { display: inline; font-size: 28px; margin-left: 8px; }
+  .sub { font-size: 16px; line-height: 1.3; margin: 0 0 8px; }
+  .cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .sheet { position: relative; margin: 0; padding: 10px 18px; font-size: 15px; line-height: 1.4; }
+  h2 { font-size: 20px; margin-bottom: 8px; } .btn { min-height: 50px; padding: 5px 20px; font-size: 17px; }
+  .get { gap: 10px 16px; } .edition b { font-size: 17px; line-height: 1.3; } .small { font-size: 14px; }
+  .says { margin-top: 12px; padding-top: 8px; } details { margin-top: 2px; }
+  .play { display: flex; flex-direction: column; } .play .get { flex: 1; align-content: center; }
+  /* the install steps open over the box, so nothing moves */
+  .steps { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 44px; padding: 8px 14px 10px; background: var(--paper); border: 2px solid var(--edge); border-radius: 14px; font-size: 14px; } .steps li { margin: 3px 0; }
+  .all { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 0 28px; align-items: center; }
+  .all h2 { margin: 0; } .source { font-size: 14px; margin: 2px 0 0; text-align: left; }
+  .has { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; } .has li { margin: 2px 0; }
+}
+@media (min-width: 1100px) { .has { grid-template-columns: 1.15fr 1fr 1fr; } }
+@media (min-width: 720px) and (min-height: 760px) {
+  .art { height: 150px; padding-top: 14px; } .art span { width: 84px; height: 84px; } .art .big { width: 130px; height: 130px; } .art::before { bottom: -30px; }
+  h1 { font-size: 42px; } h1 span { font-size: 33px; } .sub { font-size: 19px; margin-bottom: 16px; }
+  .cols { gap: 16px; margin-bottom: 16px; } .sheet { padding: 16px 20px; font-size: 16px; } h2 { font-size: 22px; } .small { font-size: 15px; } .says { padding-top: 12px; } .has li { margin: 4px 0; }
+}
 </style>
 </head>
 <body>
-<div class="sky"><div class="hero" id="hero" aria-hidden="true"></div></div>
+<div class="sky"><div class="art" id="art" aria-hidden="true"></div></div>
 <main>
   <h1>Kadanarangam <span lang="te">కదనరంగం</span></h1>
   <p class="sub">A chess game to train for competitions</p>
 
-  <section class="box">
+  <div class="cols">
+  <section class="sheet">
     <h2>Android app</h2>
     <div class="get">
       <a class="btn green" id="apk" href="dist/Kadanarangam.apk" download>Download the .apk</a>
-      <p class="ver"><b id="version"></b><span id="date"></span></p>
+      <p class="edition"><b id="version"></b><span id="date"></span></p>
     </div>
-    <p class="note"><b>Made by a caring &amp; conscious parent.</b> Fully offline chess game. No ads, no purchases, no accounts, no tracking. This App has no internet permission, so Android itself stops it from going online.</p>
+    <p class="says"><b>Made by a caring &amp; conscious parent.</b> Fully offline chess game. No ads, no purchases, no accounts, no tracking. This App has no internet permission, so Android itself stops it from going online.</p>
     <details>
       <summary>How to install it</summary>
+      <div class="steps">
       <ol>
         <li>Open this page on the phone or tablet and download the file. It needs Android 7.0 or newer.</li>
         <li>Open the downloaded file. Android asks to allow installs from your browser or Files app. Allow it, then tap Install.</li>
@@ -63,10 +89,11 @@ footer { text-align: center; font-size: 15px; padding-bottom: 28px; }
         <li>Turn the "allow installs" permission off again afterwards.</li>
       </ol>
       <p class="small">To update, install the new version over the old one. Players and stars are kept. Uninstalling deletes them.</p>
+      </div>
     </details>
   </section>
 
-  <section class="box">
+  <section class="sheet play">
     <h2>Play in the browser</h2>
     <div class="get">
       <a class="btn orange" href="www/index.html">Play now</a>
@@ -74,8 +101,8 @@ footer { text-align: center; font-size: 15px; padding-bottom: 28px; }
     </div>
   </section>
 
-  <section class="box">
-    <h2>What is in it</h2>
+  <section class="sheet all">
+    <div><h2>What is in it</h2><p class="source"><a href="https://github.com/Shiv-KT/Chess_Kadanarangam">Source code on GitHub</a></p></div>
     <ul class="has">
       <li>Tournament practice: touch-move, clocks, writing down moves, endgames</li>
       <li>Nine animal friends to play against, from very easy to hard</li>
@@ -85,8 +112,15 @@ footer { text-align: center; font-size: 15px; padding-bottom: 28px; }
       <li>Up to six players, each with their own stars and trophies</li>
     </ul>
   </section>
+  </div>
 </main>
-<footer><a href="https://github.com/Shiv-KT/kadanarangam">Source code on GitHub</a></footer>
+
+<!-- The maker's banner, the same as on the start pages of the game: note() and ribbon() in www/js/app.js. test/site.test.js compares them. -->
+<div class="by"><div class="note">
+  <p><span class="em" aria-hidden="true">❤️</span><b>Made by a caring &amp; conscious parent.</b></p>
+  <ul><li>Fully offline chess game</li><li>No ads</li><li>No purchases</li><li>No accounts</li><li>No tracking</li></ul>
+</div></div>
+<a class="ribbon" href="https://www.linkedin.com/in/shivtumma/" target="_blank" rel="noopener noreferrer"><span>Made For <b>Ruthwik <em>&amp;</em> Ridhira</b></span><span class="at"><i>in</i>linkedin.com/in/shivtumma</span><span class="ver" id="short"></span></a>
 <script src="www/js/pieces.js"></script>
 <script src="www/js/version.js"></script>
 <script>
@@ -95,8 +129,9 @@ footer { text-align: center; font-size: 15px; padding-bottom: 28px; }
   var d = RELEASE.date.split('-'), months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   document.getElementById('version').textContent = 'Version ' + RELEASE.version;
   document.getElementById('date').textContent = 'Released ' + (+d[2]) + ' ' + months[d[1] - 1] + ' ' + d[0];
+  document.getElementById('short').textContent = 'V ' + RELEASE.version + ' | ' + (+d[2]) + ' ' + months[d[1] - 1].slice(0, 3) + ' ' + d[0];
   document.getElementById('apk').setAttribute('download', 'Kadanarangam-' + RELEASE.version + '.apk');
-  document.getElementById('hero').innerHTML = '<span>' + Pieces.svg(4, 'pals') + '</span><span class="big">' + Pieces.svg(2, 'pals') + '</span><span>' + Pieces.svg(-5, 'pals') + '</span>';
+  document.getElementById('art').innerHTML = '<span>' + Pieces.svg(4, 'pals') + '</span><span class="big">' + Pieces.svg(2, 'pals') + '</span><span>' + Pieces.svg(-5, 'pals') + '</span>';
 })();
 </script>
 </body>

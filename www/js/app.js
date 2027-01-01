@@ -310,7 +310,7 @@
       grownUp(function () {
         try { if (window.Native && Native.author) Native.author(); else window.open('https://www.' + AUTHOR.page + '/', '_blank', 'noopener'); } catch (e) { /* no browser */ }
       }, 'This opens LinkedIn, outside the game.');
-    } }, h('span', {}, 'Made For ', h('b', { text: MADE_FOR })), h('span', { cls: 'at' }, h('i', { text: 'in' }), AUTHOR.page), h('span', { cls: 'ver', text: edition() }));
+    } }, h('span', {}, 'Made For ', h('b', {}, MADE_FOR.split('&')[0], h('em', { text: '&' }), MADE_FOR.split('&')[1])), h('span', { cls: 'at' }, h('i', { text: 'in' }), AUTHOR.page), h('span', { cls: 'ver', text: edition() }));
   }
 
   // ---- players ----
