@@ -302,15 +302,35 @@
   };
 
   // Who it is for, and the maker's page. The link leaves the game, so a grown-up has to open it.
-  var MADE_FOR = 'Ruthwik & Ridhira', AUTHOR = { page: 'linkedin.com/in/shivtumma' };
+  var NAMES = RIBBON.names.split('&'), AUTHOR = { page: 'linkedin.com/in/shivtumma' };
   function edition(word) { return 'V ' + RELEASE.version + ' | ' + (word || '') + niceDate(RELEASE.date); }
   function ribbon() {
-    return h('button', { type: 'button', cls: 'ribbon', 'aria-label': 'Made For ' + MADE_FOR + '. ' + AUTHOR.page + '. ' + edition() + '. For grown-ups', on: function () {
+    return h('button', { type: 'button', cls: 'ribbon', 'aria-label': RIBBON.start + ' ' + RIBBON.gang + ' ' + RIBBON.names + '. ' + AUTHOR.page + '. ' + edition() + '. For grown-ups', on: function () {
       FX.play('tap');
       grownUp(function () {
         try { if (window.Native && Native.author) Native.author(); else window.open('https://www.' + AUTHOR.page + '/', '_blank', 'noopener'); } catch (e) { /* no browser */ }
       }, 'This opens LinkedIn, outside the game.');
-    } }, h('span', {}, 'Made For ', h('b', {}, MADE_FOR.split('&')[0], h('em', { text: '&' }), MADE_FOR.split('&')[1])), h('span', { cls: 'at' }, h('i', { text: 'in' }), AUTHOR.page), h('span', { cls: 'ver', text: edition() }));
+    } }, h('span', {}, RIBBON.start + ' ', h('span', { cls: 'gang', text: RIBBON.gang }), ' ', h('b', {}, NAMES[0], h('em', { text: '&' }), NAMES[1])), h('span', { cls: 'at' }, h('i', { text: 'in' }), AUTHOR.page), h('span', { cls: 'ver', text: edition() }));
+  }
+
+  // The app cannot go online, so it cannot ask whether a newer version is out. It goes by its own age instead:
+  // one month after it was built, and then every month, it offers to open the website. Only the app does; a browser always has the newest game.
+  var ASKED = 'kadanarangam.update';
+  // Whole months from one day to another. Less than 0 if there is no such day, or if it is still to come.
+  function months(from, to) {
+    var a = /^(\d{4})-(\d\d)-(\d\d)$/.exec(from || ''), b = /^(\d{4})-(\d\d)-(\d\d)$/.exec(to);
+    return a && b ? (b[1] - a[1]) * 12 + (b[2] - a[2]) - (+b[3] < +a[3] ? 1 : 0) : -1;
+  }
+  function reminder() {
+    if (web || modals.length || stack.length > 1 || stack[0][0] !== 'players') return;
+    var day = today(), age = months(RELEASE.date, day), last = null;
+    try { last = Native.load(ASKED); } catch (e) { /* ask again */ }
+    if (age < 1 || months(last, day) === 0) return;
+    try { Native.save(ASKED, day); } catch (e) { /* asks again at the next start */ }
+    modal({ title: 'Time for an update?', text: 'This version is ' + some(age, 'month') + ' old. A newer one may be ready.', top: h('div', { cls: 'gift', 'aria-hidden': 'true' }, h('span', { cls: 'em', text: '🎁' })),
+      body: h('p', { text: 'Players and stars stay when you install it over this one.' }), buttons: [['Later', 'plain'], ['Get it', 'green', function () {
+        grownUp(function () { try { Native.website(); } catch (e) { /* no browser */ } }, 'This opens the game\'s website, outside the game.');
+      }]] });
   }
 
   // ---- players ----
@@ -1459,16 +1479,17 @@
       h('section', { cls: 'pick' }, h('h2', { text: 'Look and sound' }), sw('sound', 'Sounds'), !web && sw('buzz', 'Vibration'), sw('motion', 'Animations'), sw('coords', 'Letters and numbers on the board'), sw('night', 'Night colours'), !web && sw('awake', 'Keep the screen on while playing')),
       h('section', { cls: 'pick' }, h('h2', { text: 'For grown-ups' }), note(), h('p', { text: (web ?
           'It sends nothing anywhere. Players, stars and games are kept in this browser only: another browser or computer starts fresh, and clearing the browser or using a private window loses them.' :
-          'So nothing can leave this phone.') + ' The only link, to its maker\'s page, needs a grown-up\'s answer first.' }),
+          'So nothing can leave this phone.') + (web ? ' The only link, to its maker\'s page, needs a grown-up\'s answer first.' :
+          ' It cannot look for updates either, so it reminds you once a month. The only links, to its maker\'s page and its website, need a grown-up\'s answer first.') }),
         btn('Erase everything', 'plain wide', function () { grownUp(function () { modal({ title: 'Erase everything?', text: 'All players, stars, trophies and games on this device will be gone. This cannot be undone.', buttons: [['Keep', 'green'], ['Erase', 'red', function () { Store.wipe(); boot(); }]] }); }); })), h('p', { cls: 'ver', text: edition('released ') })]);
   };
 
   // ---- start ----
   function boot() {
     Store.load(); S = Store.set(); apply();
-    if (Store.player()) start(); else { stack = [['player', null]]; draw(); }
+    if (Store.player()) { start(); reminder(); } else { stack = [['player', null]]; draw(); }
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { FX.pause(); if (Store.data()) Store.save(); } else if (Store.data()) notices(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { FX.pause(); if (Store.data()) Store.save(); } else if (Store.data()) { notices(); reminder(); } });
   // The second half of a double click must not press whatever has just appeared under the pointer.
   document.addEventListener('click', function (e) {
     if (e.detail > 1 && Date.now() - changed < 500 && !(e.target.closest && e.target.closest('.board'))) { e.stopPropagation(); e.preventDefault(); }

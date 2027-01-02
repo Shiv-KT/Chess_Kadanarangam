@@ -41,6 +41,7 @@ import java.util.concurrent.TimeUnit;
 public class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/www/index.html";
     private static final String AUTHOR = "https://www.linkedin.com/in/shivtumma/";
+    private static final String WEBSITE = "https://shiv-kt.github.io/Chess_Kadanarangam/";
     private static final int DAY = Color.rgb(0xBF, 0xE4, 0xFF);
     private static final int NIGHT = Color.rgb(0x1B, 0x18, 0x40);
 
@@ -205,19 +206,16 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Opens the author's page in the phone's browser. Only this one address; the page asks a grown-up first. */
+        /** Opens the author's page in the phone's browser. The page asks a grown-up first. */
         @JavascriptInterface
         public void author() {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR)));
-                    } catch (ActivityNotFoundException e) {
-                        // No browser on this phone.
-                    }
-                }
-            });
+            browse(AUTHOR);
+        }
+
+        /** Opens the game's website, where a newer version may be. The page asks a grown-up first. */
+        @JavascriptInterface
+        public void website() {
+            browse(WEBSITE);
         }
 
         @JavascriptInterface
@@ -229,6 +227,20 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    /** Only for the two fixed addresses above. The page cannot call this or name an address. */
+    private void browse(final String address) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(address)));
+                } catch (ActivityNotFoundException e) {
+                    // No browser on this phone.
+                }
+            }
+        });
     }
 
     private AtomicFile fileFor(String key) {

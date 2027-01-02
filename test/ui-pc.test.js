@@ -1,6 +1,6 @@
 /* The game on a computer: mouse, keyboard, the browser's own buttons, two windows, no storage, and served as a website.
  *   node test/ui-pc.test.js */
-const http = require('http'), fs = require('fs'), path = require('path'), { open, PAGE } = require('./phone');
+const http = require('http'), fs = require('fs'), path = require('path'), { open, PAGE } = require('./phone'), RIBBON = require('../www/js/words.js');
 const WWW = path.resolve(__dirname, '../www'), T0 = Date.now(); let n = 0, bad = 0;
 const ok = (v, what, got) => { n++; if (!v) { bad++; console.log('FAIL ' + what + (got === undefined ? '' : ': ' + JSON.stringify(got))); } };
 const mid = (p, css) => p.eval(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(css)})].pop(),r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);
@@ -10,7 +10,7 @@ const J = {
   async keyboard() {
     const p = await open({ pc: true, w: 1366, h: 650, scale: 1 }), focus = () => p.eval("(document.activeElement.getAttribute('aria-label')||document.activeElement.innerText||document.activeElement.id||'').trim()");
     await p.load(); for (const c of 'Ravi') await p.key(c); await p.key('Enter'); ok(await p.eval("KR.screen()==='home'&&Store.player().name==='Ravi'"), 'type a name and press Enter', await p.eval('Store.player()&&Store.player().name'));
-    await p.click('Made For'); await p.eval('window.__o=[];window.open=u=>{__o.push(u)};1'); const [, a, b] = (await p.text()).match(/(\d+) × (\d+)/); for (const c of String(a * b)) await p.key(c); await p.key('Enter'); ok(await p.eval("__o.join()==='https://www.linkedin.com/in/shivtumma/'"), 'the sum by keyboard', await p.eval('__o'));
+    await p.click(RIBBON.start); await p.eval('window.__o=[];window.open=u=>{__o.push(u)};1'); const [, a, b] = (await p.text()).match(/(\d+) × (\d+)/); for (const c of String(a * b)) await p.key(c); await p.key('Enter'); ok(await p.eval("__o.join()==='https://www.linkedin.com/in/shivtumma/'"), 'the sum by keyboard', await p.eval('__o'));
     await p.eval(game('e2e4 e7e5')); await p.click('Game menu'); await p.key('Escape'); ok(await p.eval("KR.modals()===0&&KR.screen()==='game'"), 'Escape closes a dialog');
     // focus stays inside an open dialog
     await p.click('Game menu'); const seen = []; for (let i = 0; i < 9; i++) { await p.key('Tab'); seen.push(await p.eval("document.activeElement===document.body||!!document.activeElement.closest('.veil')")); } ok(seen.every(Boolean), 'Tab leaves the open dialog', seen); await p.key('Escape');
@@ -29,7 +29,7 @@ const J = {
     q = await named(p, 'Puzzles'); await p.mouse(q.x, q.y, { count: 2 }); ok(await p.eval("KR.screen()==='puzzles'"), 'a double click on Puzzles opens Puzzles only', await p.eval('KR.screen()'));
     await p.eval("KR.home();KR.go('lesson',0)"); await p.sleep(600); q = await named(p, 'Next'); await p.mouse(q.x, q.y, { count: 2 }); ok(await p.eval('KR.view().state().step===1'), 'a double click on Next skips a page');
     // a text selection that ends beside the box does not close it; a click there does
-    await p.eval('KR.home()'); await p.click('Made For'); const f = await mid(p, '.box input'); await p.mouseDrag(f, { x: 60, y: 60 }); ok(await p.eval('KR.modals()===1'), 'selecting text closes the dialog'); await p.sleep(600); await p.mouse(60, 60); ok(await p.eval('KR.modals()===0'), 'a click beside the box closes it');
+    await p.eval('KR.home()'); await p.click(RIBBON.start); const f = await mid(p, '.box input'); await p.mouseDrag(f, { x: 60, y: 60 }); ok(await p.eval('KR.modals()===1'), 'selecting text closes the dialog'); await p.sleep(600); await p.mouse(60, 60); ok(await p.eval('KR.modals()===0'), 'a click beside the box closes it');
     // drag: may leave the board and comes back; a lost release drops the piece
     await p.eval(game('')); const a = await p.sq('g1'); let out; await p.mouseDrag(a, { x: a.x + 30, y: 640 }, { hold: async () => { out = await p.eval("getComputedStyle(document.querySelector('.board')).overflow"); } }); ok(out === 'visible' && await p.eval("KR.view().game.moves.length===0&&!document.querySelector('.pc.drag')"), 'a piece dragged off the board', out);
     await p.mouseDrag(a, await p.sq('f3')); ok(await p.eval("KR.view().game.uciMoves()[0]==='g1f3'"), 'a move by dragging');

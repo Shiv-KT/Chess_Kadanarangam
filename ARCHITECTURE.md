@@ -108,6 +108,7 @@ Files load in this order. Each one adds a single global object, and later files 
 | `lessons.js` | `LESSONS` | 23 lessons, as data |
 | `puzzles.js` | `PUZZLES` | 288 puzzles, as data. Generated, so do not edit by hand |
 | `practice.js` | `PRACTICE` | Tournament practice, as data: 4 famous games to write down, 12 endgames |
+| `words.js` | `RIBBON` | The words in the ribbon. The only place to change them: the game, the landing page and the tests read it |
 | `version.js` | `RELEASE` | Version and release date. Written by `build.ps1`, so do not edit by hand |
 | `app.js` | `KR` | All screens, dialogs and game flow |
 
@@ -415,7 +416,7 @@ sequenceDiagram
 
 ## 10. The Android bridge
 
-The page can ask Android for six things only:
+The page can ask Android for seven things only:
 
 | Call | Effect |
 | --- | --- |
@@ -425,6 +426,7 @@ The page can ask Android for six things only:
 | `awake(on)` | Keep the screen on during a game |
 | `night(on)` | Match the status bar to night colours |
 | `author()` | Open the maker's LinkedIn page in the phone's browser. The address is fixed in `MainActivity.java`; the page cannot ask for any other |
+| `website()` | Open the game's website in the phone's browser, where a newer version may be. Its address is fixed in the same way |
 
 In the other direction, Android calls `KR.back()` when Back is pressed. If low memory closes the page, `MainActivity` opens it again and the game carries on from the last save.
 
@@ -442,10 +444,11 @@ flowchart LR
 ```
 
 - No ads, purchases, accounts or tracking code.
-- One link: the "Made For Ruthwik & Ridhira" ribbon on the start pages (new player, "Who is playing?" and Home). It opens in the browser, outside the game, and only after a grown-up question. The game itself still cannot go online.
+- Two links, both outside the game, in the browser, and only after a grown-up question. The "Made for gang of Ruthwik & Ridhira" ribbon on the start pages (new player, "Who is playing?" and Home) opens the maker's page. In the app, "Get it" in the monthly message opens the game's website. The game itself still cannot go online.
+- The monthly message (`reminder()` in `app.js`): the app cannot look for a newer version, so it goes by its own age. One month after the day of the build, and then once a month, "Who is playing?" says how old the version is. The day of the last message is saved under its own key, `kadanarangam.update`. Nothing stops working, and the browser game never asks.
 - WebView usage metrics and Safe Browsing lookups are switched off in the manifest.
 - Sharing, web search and autofill are switched off in the name boxes.
-- Deleting a player, erasing everything or opening the link asks a grown-up question first.
+- Deleting a player, erasing everything or opening a link asks a grown-up question first.
 
 ## 12. Building the APK
 
@@ -511,7 +514,7 @@ Run everything with `node test/run-all.js`. No packages are needed. The screen t
 | Famous games, endgames | `www/js/practice.js` |
 | Piece drawings | `www/js/pieces.js` |
 | Board colours and layout | `www/css/style.css` |
-| The maker's banner | Words: `note()` and `ribbon()` in `www/js/app.js`, and the same words in `index.html`. Looks: `.note` and `.ribbon` in `www/css/style.css`, which the landing page uses too |
+| The maker's banner | Ribbon words: `www/js/words.js`, and nowhere else. Card words: `note()` in `www/js/app.js`, and the same words in `index.html`. Looks: `.note` and `.ribbon` in `www/css/style.css`, which the landing page uses too |
 | Sounds | `SOUNDS` in `www/js/fx.js` |
 | Screens, trophies, game types | `www/js/app.js` |
 | A new setting | `SETTINGS` in `www/js/store.js`, then the settings screen in `app.js` |

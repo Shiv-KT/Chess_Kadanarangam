@@ -12,7 +12,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f)), REL = /version: '([0-9.]+
 const words = s => s.replace(/\s+/g, ' ').trim();
 // what the banner says and how it looks
 const BANNER = `(()=>{const look=(s,ps)=>{const e=document.querySelector(s),c=getComputedStyle(e);return s+' '+ps.map(p=>c[p]).join(' | ')},F=['fontFamily','fontSize','fontWeight','color'];return{note:document.querySelector('.note').innerText,ribbon:document.querySelector('.ribbon').innerText,
-  looks:[look('.note',F.concat('backgroundColor','borderTopWidth','borderTopColor','borderTopLeftRadius','textAlign','maxWidth')),look('.note b',F),look('.note li',F),look('.ribbon',F.concat('backgroundColor','display','justifyContent','minHeight')),look('.ribbon b',F),look('.ribbon em',F.concat('fontStyle')),look('.ribbon .at',F),look('.ribbon i',F.concat('backgroundColor','width','borderTopLeftRadius')),look('.ribbon .ver',F)]}})()`;
+  looks:[look('.note',F.concat('backgroundColor','borderTopWidth','borderTopColor','borderTopLeftRadius','textAlign','maxWidth')),look('.note b',F),look('.note li',F),look('.ribbon',F.concat('backgroundColor','display','justifyContent','minHeight')),look('.ribbon b',F),look('.ribbon em',F.concat('fontStyle')),look('.ribbon .gang',F.concat('marginLeft')),look('.ribbon .at',F),look('.ribbon i',F.concat('backgroundColor','width','borderTopLeftRadius')),look('.ribbon .ver',F)]}})()`;
 
 async function page(url, o) {
   const p = await open(o); await p.cdp('Page.navigate', { url }); await p.until("document.readyState==='complete'&&document.querySelector('.ribbon .ver').textContent", 15000); await p.eval('document.fonts.ready.then(()=>1)'); return p;

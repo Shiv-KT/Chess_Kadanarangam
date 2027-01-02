@@ -115,14 +115,15 @@ ol, .has { padding-left: 24px; } li { margin: 5px 0; } .has li::marker { content
   </div>
 </main>
 
-<!-- The maker's banner, the same as on the start pages of the game: note() and ribbon() in www/js/app.js. test/site.test.js compares them. -->
+<!-- The maker's banner, the same as on the start pages of the game: note() and ribbon() in www/js/app.js. The words in the ribbon come from www/js/words.js. test/site.test.js compares them. -->
 <div class="by"><div class="note">
   <p><span class="em" aria-hidden="true">❤️</span><b>Made by a caring &amp; conscious parent.</b></p>
   <ul><li>Fully offline chess game</li><li>No ads</li><li>No purchases</li><li>No accounts</li><li>No tracking</li></ul>
 </div></div>
-<a class="ribbon" href="https://www.linkedin.com/in/shivtumma/" target="_blank" rel="noopener noreferrer"><span>Made For <b>Ruthwik <em>&amp;</em> Ridhira</b></span><span class="at"><i>in</i>linkedin.com/in/shivtumma</span><span class="ver" id="short"></span></a>
+<a class="ribbon" href="https://www.linkedin.com/in/shivtumma/" target="_blank" rel="noopener noreferrer"><span><span id="start"></span> <span class="gang" id="gang"></span> <b><span id="name1"></span><em>&amp;</em><span id="name2"></span></b></span><span class="at"><i>in</i>linkedin.com/in/shivtumma</span><span class="ver" id="short"></span></a>
 <script src="www/js/pieces.js"></script>
 <script src="www/js/version.js"></script>
+<script src="www/js/words.js"></script>
 <script>
 // The version and the release date come from the game itself, so this page is always right.
 (function () {
@@ -130,6 +131,11 @@ ol, .has { padding-left: 24px; } li { margin: 5px 0; } .has li::marker { content
   document.getElementById('version').textContent = 'Version ' + RELEASE.version;
   document.getElementById('date').textContent = 'Released ' + (+d[2]) + ' ' + months[d[1] - 1] + ' ' + d[0];
   document.getElementById('short').textContent = 'V ' + RELEASE.version + ' | ' + (+d[2]) + ' ' + months[d[1] - 1].slice(0, 3) + ' ' + d[0];
+  var names = RIBBON.names.split('&');
+  document.getElementById('start').textContent = RIBBON.start;
+  document.getElementById('gang').textContent = RIBBON.gang;
+  document.getElementById('name1').textContent = names[0];
+  document.getElementById('name2').textContent = names[1];
   document.getElementById('apk').setAttribute('download', 'Kadanarangam-' + RELEASE.version + '.apk');
   document.getElementById('art').innerHTML = '<span>' + Pieces.svg(4, 'pals') + '</span><span class="big">' + Pieces.svg(2, 'pals') + '</span><span>' + Pieces.svg(-5, 'pals') + '</span>';
 })();

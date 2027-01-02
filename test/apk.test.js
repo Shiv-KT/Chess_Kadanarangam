@@ -97,12 +97,15 @@ const www = walk(WWW).map(f => ({ file: f, name: 'assets/www/' + path.relative(W
 }
 
 // ---- nothing in the page can load from, or send to, the outside ----
-// One way out is wanted: the author's page, opened from the ribbon after a grown-up has answered a sum.
+// Two ways out are wanted, both after a grown-up has answered a sum: the author's page from the ribbon, and the game's website
+// from the monthly message. The page cannot name the website: that address is only in the dex.
 const WAY_OUT = "grownUp(function () {\n        try { if (window.Native && Native.author) Native.author(); else window.open('https://www.' + AUTHOR.page + '/', '_blank', 'noopener'); } catch (e) { /* no browser */ }";
+const WEBSITE = "grownUp(function () { try { Native.website(); } catch (e) { /* no browser */ } }, 'This opens the game\\'s website, outside the game.');";
 for (const f of www) {
   if (f.name.endsWith('/OFL.txt')) continue; // the font licence is plain text that nothing opens
   const s = fs.readFileSync(f.file, 'utf8').replace(/data:font\/ttf;base64,[A-Za-z0-9+/=]+/g, 'data:font').replace(/http:\/\/www\.w3\.org\/(2000\/svg|1999\/xhtml|1999\/xlink)/g, 'xmlns').replace(/\r\n/g, '\n').replace(WAY_OUT, '');
   if (f.name.endsWith('/app.js')) ok(fs.readFileSync(f.file, 'utf8').replace(/\r\n/g, '\n').split(WAY_OUT).length === 2 && s.includes("page: 'linkedin.com/in/shivtumma' }"), 'the author link is not behind the grown-up question, or points elsewhere');
+  if (f.name.endsWith('/app.js')) ok(s.split('Native.website').length === 2 && s.includes(WEBSITE), 'the website link is not behind the grown-up question');
   for (const [re, what] of [[/\b(https?|wss?|ftp|intent|market|mailto|tel|sms):(\/\/|[a-z0-9+])/i, 'address'], [/["'`(=]\s*\/\/[a-z0-9-]+(\.[a-z0-9-]+)+/i, 'address without a scheme'],
     [/\b(XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection|WebTransport|importScripts|serviceWorker)\b|\bfetch\s*\(|\bimport\s*\(/, 'network call'],
     [/window\.open|location\s*(=[^=]|\.(href|assign|replace))|<\s*(a|iframe|form|embed|object)\b|navigator\.(share|clipboard|geolocation|mediaDevices)|OFL\.txt["']/i, 'way out of the page'], [/\beval\s*\(|new\s+Function\b/, 'code made from text']]) {
@@ -115,7 +118,7 @@ for (const f of www) {
   ok(!/https?:|wss?:|\*/.test(csp), 'the page policy allows an outside address');
 }
 
-// ---- the dex: only our own classes, no network classes, no addresses but the author's ----
+// ---- the dex: only our own classes, no network classes, no addresses but the author's and the website's ----
 {
   const x = data('classes.dex');
   if (ok(x.toString('latin1', 0, 3) === 'dex', 'no classes.dex')) {
@@ -125,7 +128,7 @@ for (const f of www) {
     ok(defs.length > 0 && defs.every(t => t.startsWith('Lapp/kadanarangam/chess/')), 'code that is not ours: ' + defs.filter(t => !t.startsWith('Lapp/kadanarangam/chess/')));
     const odd = types.filter(t => !/^L(app\/kadanarangam\/chess|android|java|dalvik\/annotation)\//.test(t)); ok(!odd.length, 'classes from elsewhere: ' + odd);
     const net = types.filter(t => t !== 'Landroid/net/Uri;' && t !== 'Landroid/content/Intent;' && /^L(java\/net|javax\/net|android\/net|dalvik\/system|android\/content\/Intent|android\/accounts|android\/telephony|android\/location)\b/.test(t)); ok(!net.length, 'classes this app should not need: ' + net);
-    const url = strings.filter(s => /:\/\/|^\/\/|www\.|\.(com|net|org|io)\b/i.test(s) && s !== 'file:///android_asset/www/index.html' && s !== 'https://www.linkedin.com/in/shivtumma/'); ok(!url.length, 'addresses in the dex: ' + url);
+    const url = strings.filter(s => /:\/\/|^\/\/|www\.|\.(com|net|org|io)\b/i.test(s) && s !== 'file:///android_asset/www/index.html' && s !== 'https://www.linkedin.com/in/shivtumma/' && s !== 'https://shiv-kt.github.io/Chess_Kadanarangam/'); ok(!url.length, 'addresses in the dex: ' + url);
     ok(strings.includes('file:///android_asset/www/index.html'), 'the start page is not the bundled one');
   }
 }

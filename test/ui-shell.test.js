@@ -2,7 +2,8 @@
  *   node test/ui-shell.test.js            all parts, three phones at a time
  *   node test/ui-shell.test.js saves tap  only the named parts
  */
-const { open } = require('./phone'), C = require('../www/js/core.js');
+const { open } = require('./phone'), C = require('../www/js/core.js'), RIBBON = require('../www/js/words.js');
+const MADE = RIBBON.start + ' ' + RIBBON.gang + ' ' + RIBBON.names;
 const KEY = 'kadanarangam.v1', only = process.argv.slice(2), fails = []; let count = 0, part = '';
 const ok = (c, name, extra) => { count++; if (!c) fails.push(name + (extra === undefined ? '' : ': ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)))); return c; };
 const J = JSON.stringify;
@@ -14,6 +15,11 @@ const rec = (seed, n, o) => Object.assign({ mode: 'cpu', level: 1 + seed % 8, hu
 const cur = o => Object.assign({ mode: 'cpu', level: 3, human: 1, start: C.START_FEN, moves: [], kind: 'normal', clock: null, left: null, names: { w: 'Asha', b: 'Kitten' }, hints: 0, undos: 0, date: '2026-12-31' }, o);
 const pl = (i, o) => Object.assign({ id: 'p' + i, name: 'Player ' + i, face: '🐼', puz: {}, les: {}, wins: {}, stats: { played: 0, won: 0, drawn: 0, lost: 0, two: 0 }, games: [], cur: null, badges: {} }, o);
 const save = (players, set, o) => Object.assign({ v: 1, active: players[0] ? players[0].id : '', players, set: set || {} }, o);
+
+// Days as the game writes them. ago(2) is two months ago, ago(2, 1) the day after that.
+const iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+const ago = (m, more) => { const t = new Date(), y = t.getFullYear(), k = t.getMonth() - m, last = new Date(y, k + 1, 0).getDate(); return iso(new Date(y, k, Math.min(t.getDate(), last) + (more || 0), 12)); };
+const ASKED = 'kadanarangam.update';
 
 // ---- driving ----
 async function pre(ph, source, then) { const { identifier } = await ph.cdp('Page.addScriptToEvaluateOnNewDocument', { source }); try { return await then(); } finally { await ph.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier }); } }
@@ -31,7 +37,7 @@ const parts = {
   // The start pages fit one screen without scrolling, with the maker's ribbon in view and no words cut off.
   async onescreen(ph) {
     const names = ['Ruth', 'Christophermax', 'Ben', 'Ana', 'Muhammad Ahmad', 'अनन्या शर्मा'], n = k => Array.from({ length: k }, (_, i) => pl(i + 1, { name: names[i] })), stars = Object.fromEntries(Array.from({ length: 50 }, (_, i) => ['m1' + i, 3]));
-    const PHONE = `window.Native={load:function(){return localStorage.getItem('${KEY}')},save:function(k,v){localStorage.setItem('${KEY}',v)},buzz:function(){},awake:function(){},night:function(){}};`; // the app's note has one line more than the browser's
+    const PHONE = `window.Native={load:function(k){return k==='${KEY}'?localStorage.getItem(k):'${ago(0)}'},save:function(k,v){localStorage.setItem(k,v)},buzz:function(){},awake:function(){},night:function(){}};`; // the app's note has one line more than the browser's
     const pages = [['first start', null], ['one player', n(1)], ['five players', n(5)], ['six players', n(6)], ['another player', n(2), 2], ['menu', n(1), 1], ['menu with a game', [pl(1, { puz: stars, cur: cur({ level: 9, moves: ['e2e4', 'e7e5'], names: { w: 'Ruth', b: 'Elephant' } }) })], 1]];
     for (const [t, players, menu] of pages) {
       await ph.size(360, 668, 1); await pre(ph, `try{${players ? `localStorage.setItem('${KEY}',${J(J(save(players)))})` : `localStorage.removeItem('${KEY}')`}}catch(e){}` + PHONE, () => ph.load()); if (menu === 1) await ph.eval('KR.home()'); if (menu === 2) await ph.click('Add a player');
@@ -54,14 +60,14 @@ const parts = {
     // who made it: the whole note in the settings and on a page with room, less of it with every player after the third. Only the app says that Android stops it
     const WHO = 'Made by a caring & conscious parent.', TICKS = ['Fully offline chess game', 'No ads', 'No purchases', 'No accounts', 'No tracking'], NET = 'This App has no internet permission, so Android itself stops it from going online.', note = () => ph.eval("(()=>{const n=document.querySelector('.note'),s=e=>!!e&&e.getBoundingClientRect().height>0,l=[...n.querySelectorAll('li')].filter(s),t=n.querySelector('.net');return [s(n)?n.querySelector('b').textContent:'',l.map(e=>e.textContent),s(t)?t.textContent:'']})()");
     for (const [where, extra, last] of [['browser', '', ''], ['app', PHONE, NET]]) {
-      await ph.size(360, 740, 1); await seed(ph, save([pl(1)]), extra); await go(ph, 'settings'); ok(J(await note()) === J([WHO, TICKS, last]), where + ': the whole note in the settings', await note()); ok(await ph.eval("/needs a grown-up's answer first/.test(document.body.innerText)&&/" + (last ? 'nothing can leave this phone' : 'sends nothing anywhere') + "/.test(document.body.innerText)"), where + ': and the words below it');
+      await ph.size(360, 740, 1); await seed(ph, save([pl(1)]), extra); await go(ph, 'settings'); ok(J(await note()) === J([WHO, TICKS, last]), where + ': the whole note in the settings', await note()); ok(await ph.eval("/needs? a grown-up's answer first/.test(document.body.innerText)&&/" + (last ? 'nothing can leave this phone' : 'sends nothing anywhere') + "/.test(document.body.innerText)"), where + ': and the words below it');
       for (const [k, want] of [[0, [WHO, TICKS, last]], [3, [WHO, TICKS, last]], [4, [WHO, TICKS, '']], [6, [WHO, [], '']]]) { await seed(ph, k ? save(n(k)) : null, extra); if (k) await ph.eval('KR.back()'); const got = await note(); ok(J(got) === J(want), `${where}: the note with ${k} players`, got); }
     }
     await ph.size(412, 915, 1); await ph.until("document.querySelector('.by0')", 2000).catch(() => 0); ok(J(await note()) === J([WHO, TICKS, NET]), 'a tall screen has room for all of it with six players'); const shown = yes => ph.until("KR.screen()==='players'&&(document.querySelector('.note').getBoundingClientRect().height>0)===" + yes, 2000).then(() => true, () => false); // the page hears of a new size a moment later
     await ph.size(360, 400, 1); ok(await shown(false), 'no note when a keyboard or a tiny screen takes the room'); await ph.size(360, 740, 1); ok(await shown(true), 'and it comes back');
     // the ribbon asks a grown-up on the start pages too, and a name half typed is not lost
-    await ph.size(360, 668, 1); await seed(ph, save([pl(1)])); await go(ph, 'players'); await ph.click('Made For Ruthwik & Ridhira'); ok(/Ask a grown-up/.test(await ph.text()), 'ribbon on Who is playing? asks first'); await ph.click('Cancel'); ok(await ph.eval("KR.screen()==='players'&&KR.modals()===0"), 'and stays there');
-    await seed(ph, null); await type(ph, '#pname', 'Ruth'); await ph.click('Made For Ruthwik & Ridhira'); await ph.click('Cancel'); ok(await ph.eval("KR.screen()==='player'&&document.getElementById('pname').value==='Ruth'"), 'ribbon on the first page keeps the name typed'); await ph.click('Start'); ok(await ph.eval("KR.screen()==='home'&&Store.player().name==='Ruth'"), 'and Start still works');
+    await ph.size(360, 668, 1); await seed(ph, save([pl(1)])); await go(ph, 'players'); await ph.click(MADE); ok(/Ask a grown-up/.test(await ph.text()), 'ribbon on Who is playing? asks first'); await ph.click('Cancel'); ok(await ph.eval("KR.screen()==='players'&&KR.modals()===0"), 'and stays there');
+    await seed(ph, null); await type(ph, '#pname', 'Ruth'); await ph.click(MADE); await ph.click('Cancel'); ok(await ph.eval("KR.screen()==='player'&&document.getElementById('pname').value==='Ruth'"), 'ribbon on the first page keeps the name typed'); await ph.click('Start'); ok(await ph.eval("KR.screen()==='home'&&Store.player().name==='Ruth'"), 'and Start still works');
     // settings are there before anyone is chosen, and lead back to the same page
     await seed(ph, null); await type(ph, '#pname', 'Ruth'); await ph.click('🐸'); await ph.click('Settings'); ok(await ph.eval("KR.screen()==='settings'"), 'settings on the first page'); await ph.click('Night colours'); await ph.click('Back'); ok(await ph.eval("KR.screen()==='player'&&document.getElementById('pname').value==='Ruth'&&document.querySelector('.face.on').textContent==='🐸'&&Store.set().night"), 'the name and face are still there after a look at the settings'); await ph.click('Start'); ok(await ph.eval("Store.player().name==='Ruth'&&Store.player().face==='🐸'"), 'and they are the ones used');
     await seed(ph, save([pl(1, { name: 'Ana' })])); await ph.eval('KR.back()'); await ph.click('Settings'); ok(await ph.eval("KR.screen()==='settings'&&KR.back()&&KR.screen()==='players'"), 'settings on Who is playing? and back');
@@ -92,10 +98,10 @@ const parts = {
     ok(await ph.eval("Store.player().name==='Ben'&&Store.data().players[0].puz.m10===3&&Store.data().players[0].games.length===0&&Store.data().players[1].games.length===1"), 'each player keeps their own stars and games after a restart');
     // the maker's ribbon: only a grown-up gets out of the game, and only to that one page
     await ph.eval("window.__out=[];window.open=function(u){__out.push(u)};window.scrollTo(0,0)"); await go(ph, 'home');
-    await ph.click('Made For Ruthwik & Ridhira'); ok(/LinkedIn, outside the game/.test(await ph.text()) && await ph.eval("document.querySelector('.home').scrollTop===0"), 'the ribbon asks first and the home screen stays in place');
-    await type(ph, '.box input', '1'); await ph.click('OK'); await ph.click('OK'); await ph.click('Made For Ruthwik & Ridhira'); await ph.click('Cancel'); ok(await ph.eval('__out.length===0'), 'a wrong answer or Cancel opens nothing');
-    await ph.click('Made For Ruthwik & Ridhira'); let sm = await sum(ph); await type(ph, '.box input', String(sm)); await ph.click('OK'); ok(await ph.eval("__out.join()==='https://www.linkedin.com/in/shivtumma/'"), 'the right answer opens the page', await ph.eval('__out'));
-    await ph.eval("window.Native={author:function(){__out.push('phone')}}"); await ph.click('Made For Ruthwik & Ridhira'); sm = await sum(ph); await type(ph, '.box input', String(sm)); await ph.click('OK'); ok(await ph.eval("__out[1]==='phone'&&__out.length===2"), 'in the app the phone opens it'); await ph.eval('delete window.Native');
+    await ph.click(MADE); ok(/LinkedIn, outside the game/.test(await ph.text()) && await ph.eval("document.querySelector('.home').scrollTop===0"), 'the ribbon asks first and the home screen stays in place');
+    await type(ph, '.box input', '1'); await ph.click('OK'); await ph.click('OK'); await ph.click(MADE); await ph.click('Cancel'); ok(await ph.eval('__out.length===0'), 'a wrong answer or Cancel opens nothing');
+    await ph.click(MADE); let sm = await sum(ph); await type(ph, '.box input', String(sm)); await ph.click('OK'); ok(await ph.eval("__out.join()==='https://www.linkedin.com/in/shivtumma/'"), 'the right answer opens the page', await ph.eval('__out'));
+    await ph.eval("window.Native={author:function(){__out.push('phone')}}"); await ph.click(MADE); sm = await sum(ph); await type(ph, '.box input', String(sm)); await ph.click('OK'); ok(await ph.eval("__out[1]==='phone'&&__out.length===2"), 'in the app the phone opens it'); await ph.eval('delete window.Native');
     // where the stars came from
     await seed(ph, save([pl(1, { name: 'Ana' }), pl(2, { name: 'Ben', les: { rook: 1, bishop: 1 }, puz: { m10: 2, m13: 3, win45: 1 }, games: [rec(1, 8)] })], {}, { active: 'p2' }));
     const total = await ph.eval('Store.stars(Store.player())'); await ph.click(total + ' stars'); ok(await ph.eval("KR.screen()") === 'stars', 'tapping the stars opens the list');
@@ -152,7 +158,7 @@ const parts = {
 
   // The Android side: slow, failing or empty.
   async bridge(ph) {
-    const mk = body => `window.CALLS=[];window.Native={load:function(k){${body.load}},save:function(k,v){${body.save || "sessionStorage.setItem('n',v);"}CALLS.push('save')},buzz:function(k){${body.other || ''}CALLS.push('buzz '+k)},awake:function(b){${body.other || ''}CALLS.push('awake '+b)},night:function(b){${body.other || ''}CALLS.push('night '+b)}};`;
+    const mk = body => `window.CALLS=[];window.Native={load:function(k){if(k==='${ASKED}')return '${ago(0)}';${body.load}},save:function(k,v){${body.save || "sessionStorage.setItem('n',v);"}CALLS.push('save')},buzz:function(k){${body.other || ''}CALLS.push('buzz '+k)},awake:function(b){${body.other || ''}CALLS.push('awake '+b)},night:function(b){${body.other || ''}CALLS.push('night '+b)}};`;
     const run = (code, then) => pre(ph, code, async () => { await ph.load(); return then(); });
     const e0 = ph.errors.length;
     await run(mk({ load: "return null;" }), async () => { ok(await ph.eval("KR.screen()==='player'"), 'bridge: nothing saved asks for a name'); await ph.click('Start'); await ph.until("KR.screen()==='home'"); ok(await ph.eval(`CALLS.includes('save')&&JSON.parse(sessionStorage.getItem('n')).players.length===1`), 'bridge: saves through the phone'); });
@@ -163,6 +169,37 @@ const parts = {
       await ph.dragMove('e2', 'e4'); await ph.sleep(80); ok(await ph.eval("CALLS.some(c=>/^buzz/.test(c))"), 'bridge: a move buzzes'); await go(ph, 'home'); ok(await ph.eval("CALLS.filter(c=>/awake/.test(c)).pop()==='awake false'"), 'bridge: screen may sleep outside a game');
       await ph.eval("Store.set().awake=false;CALLS.length=0"); await go(ph, 'game', cur()); ok(await ph.eval("!CALLS.includes('awake true')"), 'bridge: keep-on setting off'); await ph.eval('KR.home()'); await go(ph, 'settings'); await ph.click('Vibration'); await ph.click('Keep the screen on'); ok(await ph.eval("Store.set().buzz===false&&Store.set().awake===true&&/nothing can leave this phone/.test(document.body.innerText)"), 'bridge: the app has the phone settings'); });
     ok(ph.errors.length === e0, 'bridge: no page errors', errorsSince(ph, e0));
+  },
+
+  // Once a month the app says how old it is and offers the website. It cannot look for a newer version itself.
+  async update(ph) {
+    const e0 = ph.errors.length, T = 'Time for an update?';
+    // `built` is the day of this version, `last` the day of the last message ('kept': as it was), `players` null for a first start
+    const start = (built, last, players, browser) => pre(ph, `try{${players === null ? `localStorage.removeItem('${KEY}')` : `localStorage.setItem('${KEY}',${J(J(save(players || [pl(1), pl(2)])))})`}}catch(e){}
+      ${last === 'kept' ? '' : last ? `sessionStorage.setItem('${ASKED}','${last}');` : `sessionStorage.removeItem('${ASKED}');`}window.OUT=[];
+      Object.defineProperty(window,'RELEASE',{configurable:true,get:function(){return{version:'1.7',date:'${built}'}},set:function(){}});
+      ${browser ? '' : `window.Native={load:function(k){return k==='${KEY}'?localStorage.getItem(k):sessionStorage.getItem(k)},save:function(k,v){(k==='${KEY}'?localStorage:sessionStorage).setItem(k,v)},buzz:function(){},awake:function(){},night:function(){},author:function(){OUT.push('author')},website:function(){OUT.push('website')}};`}`, () => ph.load());
+    const asks = async () => await ph.eval('KR.modals()') === 1 && await title(ph) === T, kept = () => ph.eval(`sessionStorage.getItem('${ASKED}')`);
+    for (const [what, built, last, yes] of [['a new version', ago(0), '', false], ['a day short of a month', ago(1, 1), '', false], ['one month old', ago(1), '', true], ['a year old', ago(12), '', true], ['a month after the last message', ago(3), ago(1), true], ['a day short of that', ago(3), ago(1, 1), false],
+      ['the message was today', ago(3), ago(0), false], ['the last message is in the future', ago(3), ago(-2), true], ['the last day cannot be read', ago(3), 'x', true], ['the clock is before the day of the build', ago(-2), '', false]]) {
+      await start(built, last); ok(await ph.eval("KR.screen()==='players'") && await asks() === yes, `update: ${what}: ${yes ? 'asks' : 'says nothing'}`, [built, last, await title(ph)]); if (yes) ok(await kept() === ago(0), `update: ${what}: today is remembered`, await kept());
+    }
+    await start(ago(1)); let t = await ph.eval("document.querySelector('.box').innerText"); ok(/This version is 1 month old\. A newer one may be ready\./.test(t) && /Players and stars stay when you install it over this one\./.test(t), 'update: the words for one month', t);
+    await ph.click('Later'); ok(await ph.eval("KR.modals()===0&&KR.screen()==='players'&&OUT.length===0"), 'update: Later closes it'); await start(ago(1), 'kept'); ok(await ph.eval("KR.modals()===0&&KR.screen()==='players'") && await kept() === ago(0), 'update: and it is quiet at the next start');
+    await start(ago(7)); t = await ph.eval("document.querySelector('.box').innerText"); ok(/This version is 7 months old\./.test(t), 'update: the real age', t); ok(await ph.eval("KR.back()&&KR.modals()===0&&KR.screen()==='players'"), 'update: Back closes it and stays in the game');
+    // only a grown-up gets to the website, and only to that one place
+    await start(ago(2)); await ph.click('Get it'); ok(/This opens the game's website, outside the game\. What is \d+ × \d+\?/.test(await ph.eval("document.querySelector('.box').innerText")) && await ph.eval('OUT.length===0'), 'update: Get it asks a grown-up first');
+    await type(ph, '.box input', '1'); await ph.click('OK'); await ph.click('OK'); ok(await ph.eval('OUT.length===0&&KR.modals()===0'), 'update: a wrong answer opens nothing');
+    await start(ago(2)); await ph.click('Get it'); await ph.click('Cancel'); ok(await ph.eval('OUT.length===0&&KR.modals()===0'), 'update: Cancel opens nothing');
+    await start(ago(2)); await ph.click('Get it'); await type(ph, '.box input', String(await sum(ph))); await ph.click('OK'); ok(await ph.eval("OUT.join()==='website'&&KR.modals()===0"), 'update: the right answer opens the website', await ph.eval('OUT'));
+    // not where it would be wrong or in the way
+    await start(ago(5), '', null); ok(await ph.eval("KR.screen()==='player'&&KR.modals()===0"), 'update: not on the very first start'); await start(ago(5), '', undefined, true); ok(await ph.eval("KR.screen()==='players'&&KR.modals()===0"), 'update: not in a browser');
+    const wake = () => ph.eval("document.dispatchEvent(new Event('visibilitychange'))"), forget = () => ph.eval(`sessionStorage.removeItem('${ASKED}')`);
+    await start(ago(5)); await ph.click('Later'); await wake(); ok(await ph.eval('KR.modals()===0'), 'update: not twice when the app comes back'); await forget(); await ph.eval('KR.home()'); await wake(); ok(await ph.eval('KR.modals()===0'), 'update: not on a player\'s own page'); await ph.eval('KR.back()'); await wake(); ok(await asks(), 'update: an app left open asks on the start page');
+    await wake(); ok(await ph.eval('KR.modals()===1'), 'update: one message at a time');
+    for (const [w, h] of [[320, 480], [320, 568], [360, 640], [360, 740], [412, 915], [768, 1024], [568, 320], [640, 312], [915, 364], [1024, 768]]) { await ph.size(w, h, 1); await ph.sleep(40); const r = await ph.eval("(()=>{const q=document.querySelector('.box').getBoundingClientRect();return [q.left,q.top,innerWidth-q.right,innerHeight-q.bottom].map(Math.round).concat([...document.querySelectorAll('.box .btn')].map(b=>Math.round(b.getBoundingClientRect().height)))})()"); ok(r.slice(0, 4).every(x => x >= 0) && r.slice(4).every(x => x >= 44), `update: fits ${w}x${h}`, r); }
+    await ph.size(360, 740, 1); await start(ago(0)); await go(ph, 'settings'); ok(await ph.eval("/cannot look for updates either, so it reminds you once a month\\. The only links, to its maker's page and its website, need a grown-up's answer first/.test(document.body.innerText)"), 'update: the settings say so');
+    ok(ph.errors.length === e0, 'update: no page errors', errorsSince(ph, e0));
   },
 
   // Each switch does what it says, everywhere, and is still set after a restart.

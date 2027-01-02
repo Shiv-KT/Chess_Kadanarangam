@@ -10,6 +10,8 @@ dist/*
 !dist/Kadanarangam.apk
 
 # Private notes and Windows shortcuts
+AI_Agent_Handover/
+play/
 handover*.md
 CLAUDE.md
 *.lnk
